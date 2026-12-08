@@ -1,0 +1,78 @@
+{
+  "dataset": {
+    "train_rows": 65988,
+    "test_rows": 16498,
+    "train_benign": 31676,
+    "train_phishing": 34312,
+    "test_benign": 7919,
+    "test_phishing": 8579
+  },
+  "metrics": {
+    "accuracy": 0.9773,
+    "accuracy_pct": 97.73,
+    "precision": 0.9743,
+    "precision_pct": 97.43,
+    "recall": 0.9822,
+    "recall_pct": 98.22,
+    "f1_score": 0.9782,
+    "f1_score_pct": 97.82,
+    "roc_auc": 0.9972,
+    "specificity": 0.972,
+    "specificity_pct": 97.2,
+    "fpr": 0.028,
+    "fpr_pct": 2.8,
+    "fnr": 0.0178,
+    "fnr_pct": 1.78,
+    "train_accuracy_pct": 98.24
+  },
+  "confusion_matrix": {
+    "true_positives_tp": 8426,
+    "true_negatives_tn": 7697,
+    "false_positives_fp": 222,
+    "false_negatives_fn": 153
+  },
+  "adversarial_and_dlp_telemetry": {
+    "corpus_zero_width_emails": 0,
+    "corpus_zero_width_chars": 0,
+    "corpus_homoglyph_emails": 130,
+    "corpus_homoglyph_chars": 2151,
+    "corpus_pii_emails_redacted": 1051,
+    "test_zero_width_emails": 0,
+    "test_homoglyph_emails": 33,
+    "test_pii_emails_redacted": 223
+  },
+  "latency_ms": {
+    "training_fit_ms": 1859.6,
+    "preprocess_and_nlp_ms_per_email": 1.2179,
+    "tfidf_ms_per_email": 0.4122,
+    "logistic_regression_inference_ms_per_email": 0.0007,
+    "total_classification_ms_per_email": 1.6308,
+    "full_pipeline_with_shap_lime_ms_per_email": 2.93
+  },
+  "table_4_2_xai_evaluation": [
+    {
+      "snippet": "Urgent: Your PayPal account is suspended. Click here to verify identity.",
+      "verdict_and_subtype": "Phishing (Credential Harvesting)",
+      "top_lime_word_attributions": "suspended (+0.14), verify (+0.12), Click (+0.09)",
+      "top_shap_structural_drivers": "suspicious_links (+0.18), urgency_keywords (+0.13), account_related (+0.09)"
+    },
+    {
+      "snippet": "Please process this overdue wire transfer invoice immediately to our new bank.",
+      "verdict_and_subtype": "Phishing (Invoice / Payment Fraud)",
+      "top_lime_word_attributions": "immediately (+0.11), wire (+0.08), overdue (+0.07)",
+      "top_shap_structural_drivers": "sender_credibility (+0.15), urgency_keywords (+0.12), threat_language (+0.05)"
+    },
+    {
+      "snippet": "Project agenda scheduled for tomorrow at 2 PM in the main conference room.",
+      "verdict_and_subtype": "Safe (Work)",
+      "top_lime_word_attributions": "PM (-0.08), scheduled (-0.06), conference (-0.05)",
+      "top_shap_structural_drivers": "sender_credibility (-0.14), greeting_format (-0.06), suspicious_links (-0.04)"
+    },
+    {
+      "snippet": "Your Amazon order #402-991 has shipped. Track your package delivery status.",
+      "verdict_and_subtype": "Safe (Receipts / Orders)",
+      "top_lime_word_attributions": "shipped (-0.07), order (-0.05), package (-0.04)",
+      "top_shap_structural_drivers": "sender_credibility (-0.12), urgency_keywords (-0.05), threat_language (-0.03)"
+    }
+  ]
+}

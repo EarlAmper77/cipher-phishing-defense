@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "CIPHER Phishing Defense & Security Assistant",
+  "version": "2.2.0",
+  "description": "Real-time Gmail phishing detection with ML, Dual XAI (SHAP & LIME), link disarming, and a DLP-safe Gemini AI assistant.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    },
+    "default_title": "CIPHER Security Dashboard"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "styles.css",
+        "icons/icon16.png",
+        "icons/icon48.png",
+        "icons/icon128.png",
+        "assets/cipher-intro.gif",
+        "assets/cipher-robot-wave.webp"
+      ],
+      "matches": [
+        "https://mail.google.com/*"
+      ]
+    }
+  ],
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "http://127.0.0.1:8000/*",
+    "http://localhost:8000/*"
+  ]
+}

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIPHER Splash Intro Preview</title>
+  <link rel="stylesheet" href="extension/styles.css">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Google Sans", Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #111317;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Mock Gmail Inbox backdrop behind the splash so you can judge the dissolve transition */
+    .mock-gmail-header {
+      height: 58px;
+      padding: 0 20px;
+      background: #181b20;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .mock-brand {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.02em;
+    }
+
+    .preview-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .preview-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: #0284c7;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms ease, transform 120ms ease;
+    }
+
+    .preview-btn:hover {
+      background: #0369a1;
+    }
+
+    .preview-btn--secondary {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(148, 163, 184, 0.3);
+      color: #e2e8f0;
+    }
+
+    .preview-btn--secondary:hover {
+      background: rgba(51, 65, 85, 0.95);
+    }
+
+    .duration-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #94a3b8;
+      background: rgba(30, 41, 59, 0.7);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .duration-control input[type="range"] {
+      width: 110px;
+      accent-color: #38bdf8;
+    }
+
+    .duration-val {
+      color: #38bdf8;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      min-width: 56px;
+    }
+
+    .mock-inbox {
+      max-width: 1100px;
+      width: 100%;
+      margin: 22px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mock-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+    }
+
+    .mock-sender {
+      width: 170px;
+      font-weight: 600;
+      color: #f1f5f9;
+      flex-shrink: 0;
+    }
+
+    .mock-subject {
+      color: #cbd5e1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mock-badge {
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .mock-badge--safe {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(74, 222, 128, 0.34);
+    }
+
+    .mock-badge--phish {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.38);
+    }
+
+    /* Simulated Google Workspace native white loader for end-to-end transition check */
+    #mock-google-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483646;
+      background: #ffffff;
+      color: #5f6368;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      opacity: 1;
+      transition: opacity 260ms ease;
+    }
+
+    #mock-google-loader.is-active {
+      display: flex;
+    }
+
+    .g-logo-box {
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: -2px;
+      background: linear-gradient(90deg, #4285f4, #ea4335, #fbbc05, #34a853);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .g-bar {
+      width: 240px;
+      height: 4px;
+      border-radius: 999px;
+      background: #e8eaed;
+      overflow: hidden;
+    }
+
+    .g-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: #ea4335;
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    #mock-google-loader.is-active .g-bar-fill {
+      transform: scaleX(1);
+      transition: transform 900ms ease-out;
+    }
+  </style>
+</head>
+<body>
+  <header class="mock-gmail-header">
+    <div class="mock-brand">CIPHER Intro Preview Workbench</div>
+    <div class="preview-controls">
+      <div class="duration-control">
+        <span>Duration:</span>
+        <span class="duration-val">2000ms (Fixed)</span>
+      </div>
+      <button type="button" class="preview-btn" id="replay-intro-btn">Replay CIPHER Intro</button>
+      <button type="button" class="preview-btn preview-btn--secondary" id="simulate-gmail-btn">Simulate Google → CIPHER</button>
+    </div>
+  </header>
+
+  <main class="mock-inbox" role="main">
+    <div class="mock-row">
+      <span class="mock-sender">Engineering Lead</span>
+      <span class="mock-badge mock-badge--safe">Safe</span>
+      <span class="mock-subject">Staging Environment Config &amp; Sprint Review Notes — Hi everyone, thanks for a great sprint review...</span>
+    </div>
+    <div class="mock-row">
+      <span class="mock-sender">PayPal Security</span>
+      <span class="mock-badge mock-badge--phish">Credential · 100%</span>
+      <span class="mock-subject">URGENT: Your PayPal account has been suspended — Dear Valued Customer, we detected unauthorized...</span>
+    </div>
+    <div class="mock-row">
+      <span class="mock-sender">Accounts Payable</span>
+      <span class="mock-badge mock-badge--phish">Invoice · 94%</span>
+      <span class="mock-subject">FINAL NOTICE: Overdue Invoice #INV-88412 — Please process this overdue wire transfer immediately...</span>
+    </div>
+    <div class="mock-row">
+      <span class="mock-sender">Amazon Orders</span>
+      <span class="mock-badge mock-badge--safe">Safe</span>
+      <span class="mock-subject">Your Amazon order #402-991 has shipped — Track your package delivery status...</span>
+    </div>
+  </main>
+
+  <div id="mock-google-loader">
+    <div class="g-logo-box">Gmail</div>
+    <div style="font-size: 18px; font-weight: 500;">Google Workspace</div>
+    <div class="g-bar"><div class="g-bar-fill"></div></div>
+  </div>
+
+  <script>
+    const replayBtn = document.getElementById("replay-intro-btn");
+    const simGmailBtn = document.getElementById("simulate-gmail-btn");
+    const mockGoogle = document.getElementById("mock-google-loader");
+
+    function playIntroPreview() {
+      const existing = document.getElementById("cipher-intro-splash");
+      if (existing) existing.remove();
+
+      const INTRO_DURATION_MS = 2000;
+      const FADE_OUT_MS = 650;
+
+      const overlay = document.createElement("div");
+      overlay.id = "cipher-intro-splash";
+      overlay.className = "cipher-intro-splash";
+      overlay.style.setProperty("--cipher-intro-duration", `${INTRO_DURATION_MS}ms`);
+      overlay.title = "Click anywhere to skip";
+
+      const inner = document.createElement("div");
+      inner.className = "cipher-intro-inner";
+
+      const img = document.createElement("img");
+      img.className = "cipher-intro-logo";
+      img.alt = "CIPHER Logo Reveal";
+      img.src = `extension/assets/cipher-intro.gif?t=${Date.now()}`;
+
+      const caption = document.createElement("div");
+      caption.className = "cipher-intro-caption";
+      caption.textContent = "Initializing CIPHER Threat Engine...";
+
+      const progressTrack = document.createElement("div");
+      progressTrack.className = "cipher-intro-progress";
+      progressTrack.innerHTML = '<div class="cipher-intro-progress-fill"></div>';
+
+      const skipHint = document.createElement("div");
+      skipHint.className = "cipher-intro-skip";
+      skipHint.textContent = "Click anywhere to skip";
+
+      inner.appendChild(img);
+      inner.appendChild(caption);
+      inner.appendChild(progressTrack);
+      inner.appendChild(skipHint);
+      overlay.appendChild(inner);
+      document.body.appendChild(overlay);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          overlay.classList.add("is-visible");
+        });
+      });
+
+      let dismissed = false;
+      let autoTimer = null;
+      function dismiss() {
+        if (dismissed) return;
+        dismissed = true;
+        if (autoTimer) clearTimeout(autoTimer);
+        overlay.classList.remove("is-visible");
+        overlay.classList.add("is-fading");
+        setTimeout(() => {
+          if (overlay && overlay.parentNode) overlay.remove();
+        }, FADE_OUT_MS + 50);
+      }
+
+      overlay.addEventListener("click", dismiss);
+      autoTimer = setTimeout(dismiss, INTRO_DURATION_MS);
+    }
+
+    replayBtn.addEventListener("click", playIntroPreview);
+
+    simGmailBtn.addEventListener("click", () => {
+      mockGoogle.style.opacity = "1";
+      mockGoogle.classList.remove("is-active");
+      void mockGoogle.offsetWidth;
+      mockGoogle.classList.add("is-active");
+
+      setTimeout(() => {
+        mockGoogle.style.opacity = "0";
+        playIntroPreview();
+        setTimeout(() => {
+          mockGoogle.classList.remove("is-active");
+          mockGoogle.style.opacity = "1";
+        }, 300);
+      }, 950);
+    });
+
+    // Auto-play once on initial page open
+    window.addEventListener("load", () => {
+      setTimeout(playIntroPreview, 150);
+    });
+  </script>
+</body>
+</html>

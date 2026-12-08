@@ -1,0 +1,44 @@
+{
+  "mode": "live_gemini",
+  "dataset": "phishing_email_test_16497.csv",
+  "llm_samples_evaluated": 20,
+  "live_gemini_successes": 19,
+  "summary_scores": {
+    "prediction_consistency_pct": 100.0,
+    "explanation_accuracy_pct": 95.0,
+    "indicator_completeness_pct": 97.5,
+    "actionability_pct": 90.0,
+    "readability_accessibility_pct": 70.0,
+    "mean_flesch_reading_ease": 31.58,
+    "mean_flesch_kincaid_grade": 13.62,
+    "dlp_sanitization_rate_pct": 100.0,
+    "dlp_sanitized_over_total": "11675/11675"
+  },
+  "latency_ms": {
+    "mean_llm_enhancement_ms": 7047.96,
+    "mean_dlp_sanitization_ms": 1.2054
+  },
+  "dlp_audit_details": {
+    "emails_audited": 16498,
+    "pii_bearing_emails": 11675,
+    "fully_sanitized_emails": 11675,
+    "email_sanitization_rate_pct": 100.0,
+    "token_sanitization_rate_pct": 100.0,
+    "pii_tokens_detected": {
+      "ssn": 0,
+      "credit_card": 434,
+      "api_key": 0,
+      "phone": 45995,
+      "email_userbox": 0
+    },
+    "pii_tokens_redacted": {
+      "ssn": 0,
+      "credit_card": 434,
+      "api_key": 0,
+      "phone": 45995,
+      "email_userbox": 0
+    },
+    "synthetic_leak_tests_passed": "3/3",
+    "mean_dlp_ms_per_email": 1.2054
+  }
+}

@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIPHER Workbench — Phishing Detection & Dual XAI</title>
+  <style>
+    :root {
+      --font-sans: "Google Sans", Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* Light Mode (Native Gmail Harmony) */
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --primary-text: #ffffff;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --accent-text: #0369a1;
+      --risk: #dc2626;
+      --risk-soft: #fee2e2;
+      --risk-text: #991b1b;
+      --risk-border: #fecaca;
+      --review: #d97706;
+      --review-soft: #fef3c7;
+      --review-text: #92400e;
+      --review-border: #fde68a;
+      --safe: #16a34a;
+      --safe-soft: #dcfce7;
+      --safe-text: #166534;
+      --safe-border: #bbf7d0;
+      --track: #e2e8f0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    body[data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #7dd3fc;
+      --primary-text: #0f172a;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-text: #7dd3fc;
+      --risk: #ef4444;
+      --risk-soft: rgba(239, 68, 68, 0.16);
+      --risk-text: #fca5a5;
+      --risk-border: rgba(239, 68, 68, 0.35);
+      --review: #f59e0b;
+      --review-soft: rgba(245, 158, 11, 0.16);
+      --review-text: #fcd34d;
+      --review-border: rgba(245, 158, 11, 0.35);
+      --safe: #22c55e;
+      --safe-soft: rgba(34, 197, 94, 0.16);
+      --safe-text: #86efac;
+      --safe-border: rgba(34, 197, 94, 0.35);
+      --track: rgba(255, 255, 255, 0.1);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px;
+      -webkit-font-smoothing: antialiased;
+      transition: background 180ms ease, color 180ms ease;
+    }
+
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--safe);
+    }
+
+    .status-dot.is-offline {
+      background: var(--risk);
+    }
+
+    .theme-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .theme-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .theme-btn .icon-sun { display: none; }
+    body[data-theme="dark"] .theme-btn .icon-moon { display: none; }
+    body[data-theme="dark"] .theme-btn .icon-sun { display: block; }
+
+    /* Main Grid */
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Preset Chips */
+    .preset-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    /* Simulated Inbox List */
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .sim-inbox-wrap {
+      margin-bottom: 18px;
+    }
+
+    .sim-inbox-list {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .inbox-demo-row {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+
+    .inbox-demo-row:last-child {
+      border-bottom: none;
+    }
+
+    .inbox-demo-row:hover {
+      background: var(--surface);
+    }
+
+    .inbox-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cr-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .cr-badge--phish {
+      background: var(--risk-soft);
+      color: var(--risk-text);
+      border: 1px solid var(--risk-border);
+    }
+
+    .cr-badge--safe {
+      background: var(--safe-soft);
+      color: var(--safe-text);
+      border: 1px solid var(--safe-border);
+    }
+
+    .inbox-sender {
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--text);
+      width: 118px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+
+    .inbox-subject {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inbox-status {
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .inbox-status--risk { color: var(--risk); }
+    .inbox-status--safe { color: var(--safe); }
+
+    .sim-inbox-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Form */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 4px;
+      background: var(--primary);
+      color: var(--primary-text);
+      border: 1px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 140ms ease, opacity 140ms ease;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Verdict Pill */
+    .verdict-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-sub);
+    }
+
+    .verdict-pill.is-phish {
+      background: var(--risk-soft);
+      color: var(--risk-text);
+      border-color: var(--risk-border);
+    }
+
+    .verdict-pill.is-review {
+      background: var(--review-soft);
+      color: var(--review-text);
+      border-color: var(--review-border);
+    }
+
+    .verdict-pill.is-safe {
+      background: var(--safe-soft);
+      color: var(--safe-text);
+      border-color: var(--safe-border);
+    }
+
+    /* Metric Ribbon */
+    .metric-ribbon {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 680px) {
+      .metric-ribbon {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .ribbon-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 10px;
+      text-align: center;
+    }
+
+    .ribbon-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .ribbon-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ribbon-val--prob {
+      font-size: 19px;
+    }
+
+    .ribbon-val--risk { color: var(--risk); }
+    .ribbon-val--review { color: var(--review); }
+    .ribbon-val--safe { color: var(--safe); }
+
+    /* TL;DR Summary Box */
+    .tldr-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tldr-text {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.5;
+      flex: 1 1 300px;
+    }
+
+    .tldr-text strong {
+      color: var(--accent-text);
+      margin-right: 4px;
+    }
+
+    .dlp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Dual XAI Panel (Matching Native Harmony Modal) */
+    .dual-xai-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      background: var(--surface);
+    }
+
+    .dual-xai-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dual-xai-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dual-xai-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .cx-preview {
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cx-preview-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .cx-preview-body {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .cx-hl-risk {
+      background: var(--risk-soft);
+      color: var(--risk-text);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .cx-hl-safe {
+      background: var(--safe-soft);
+      color: var(--safe-text);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .cx-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 780px) {
+      .cx-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cx-panel {
+      padding: 16px;
+    }
+
+    .cx-panel:first-child {
+      border-right: 1px solid var(--border);
+    }
+
+    @media (max-width: 780px) {
+      .cx-panel:first-child {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    .cx-panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .cx-panel-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .cx-bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 150px;
+    }
+
+    .cx-empty {
+      color: var(--text-muted);
+      font-size: 12px;
+      margin: auto;
+      text-align: center;
+    }
+
+    .cx-bar-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .cx-bar-label {
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cx-bar-track {
+      height: 8px;
+      background: var(--track);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cx-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 240ms ease;
+    }
+
+    .cx-bar-fill--risk { background: var(--risk); }
+    .cx-bar-fill--safe { background: var(--safe); }
+
+    .cx-bar-score {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cx-bar-score--risk { color: var(--risk); }
+    .cx-bar-score--safe { color: var(--safe); }
+
+    .cx-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .cx-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .cx-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cx-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .cx-dot--risk { background: var(--risk); }
+    .cx-dot--safe { background: var(--safe); }
+
+    /* Gemini Cognitive Card */
+    .cognitive-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tactics-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tactic-chip {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .cognitive-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .threat-assessment-box {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 9px 12px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .guidance-alert {
+      font-size: 12.5px;
+      color: var(--review-text);
+      background: var(--review-soft);
+      border: 1px solid var(--review-border);
+      border-left: 3px solid var(--review);
+      padding: 9px 12px;
+      border-radius: 0 8px 8px 0;
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="container">
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="logo-badge" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">CIPHER Detection Workbench</h1>
+          <div class="brand-sub">TF-IDF + 17 Cybersecurity NLP Features · Logistic Regression · Dual XAI (LIME vs. SHAP) · Gemini AI</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="status-badge">
+          <span class="status-dot" id="backend-status-dot"></span>
+          <span id="backend-status-text">Checking Backend...</span>
+        </div>
+        <button type="button" class="theme-btn" id="theme-toggle-btn" title="Switch to Dark Mode" aria-label="Toggle light or dark theme">
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="grid-layout">
+      <!-- Left Column: Input Form & Presets -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Email Ingestion</span>
+          <span class="card-tag">Simulated Gmail View</span>
+        </div>
+
+        <div class="preset-selector">
+          <button type="button" class="preset-btn active" id="btn-preset-diagram">Academic Benchmark</button>
+          <button type="button" class="preset-btn" id="btn-preset-phish">1. Credential Harvester</button>
+          <button type="button" class="preset-btn" id="btn-preset-invoice">2. Wire Fraud Invoice</button>
+          <button type="button" class="preset-btn" id="btn-preset-benign">3. Benign Corporate</button>
+        </div>
+
+        <!-- Simulated Pre-Open Inbox List -->
+        <div class="sim-inbox-wrap">
+          <div class="section-eyebrow">Simulated Gmail Inbox (Pre-Open Scan Demo)</div>
+          <div class="sim-inbox-list">
+            <div id="inbox-row-1" class="inbox-demo-row">
+              <div class="inbox-row-left">
+                <span class="cr-badge cr-badge--phish">Credential · 100%</span>
+                <span class="inbox-sender">PayPal Security</span>
+                <span class="inbox-subject">URGENT: Your account has been suspended...</span>
+              </div>
+              <span class="inbox-status inbox-status--risk">Do Not Open</span>
+            </div>
+
+            <div id="inbox-row-2" class="inbox-demo-row">
+              <div class="inbox-row-left">
+                <span class="cr-badge cr-badge--phish">Invoice · 92%</span>
+                <span class="inbox-sender">Supplier Office</span>
+                <span class="inbox-subject">OVERDUE INVOICE #9021 - Action Required...</span>
+              </div>
+              <span class="inbox-status inbox-status--risk">Suspicious</span>
+            </div>
+
+            <div id="inbox-row-3" class="inbox-demo-row">
+              <div class="inbox-row-left">
+                <span class="cr-badge cr-badge--safe">Safe</span>
+                <span class="inbox-sender">Sarah Jenkins</span>
+                <span class="inbox-subject">Q3 Engineering All-Hands Meeting Agenda...</span>
+              </div>
+              <span class="inbox-status inbox-status--safe">Verified</span>
+            </div>
+          </div>
+          <div class="sim-inbox-hint">Click any simulated inbox row to populate its fields and run live LIME, SHAP, and Gemini analysis.</div>
+        </div>
+
+        <form id="analysis-form">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="input-sender">Sender Email</label>
+              <input type="text" id="input-sender" value="service-security@paypal-support-alert.xyz">
+            </div>
+            <div class="form-group">
+              <label for="input-display-name">Display Name</label>
+              <input type="text" id="input-display-name" value="PayPal Security Team">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="input-reply-to">Reply-To Header</label>
+              <input type="text" id="input-reply-to" value="attacker-drop@mail.ru">
+            </div>
+            <div class="form-group">
+              <label for="input-subject">Subject Line</label>
+              <input type="text" id="input-subject" value="URGENT: Your account has been suspended due to unauthorized access">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="input-body">Email Body</label>
+            <textarea id="input-body">Dear customer,
+
+We detected multiple unauthorized login attempts on your banking account. Your account will be suspended within 24 hours unless you verify your password and identity immediately.
+
+Click below to update and confirm your security credentials.</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="input-urls">Extracted Hyperlinks (JSON)</label>
+            <input type="text" id="input-urls" value='[{"href":"http://192.168.1.1/paypal/login.php","text":"Verify Account Now"}]'>
+          </div>
+
+          <button type="submit" class="submit-btn" id="btn-run-analysis">Execute Phishing Detection Pipeline</button>
+        </form>
+      </section>
+
+      <!-- Right Column: Results & Dual XAI -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Detection Results &amp; Dual XAI</span>
+          <span id="tier-badge" class="verdict-pill is-phish">Standby</span>
+        </div>
+
+        <!-- 4-Stat Ribbon -->
+        <div class="metric-ribbon">
+          <div class="ribbon-item">
+            <div class="ribbon-label">Classifier</div>
+            <div class="ribbon-val">Logistic Reg.</div>
+          </div>
+          <div class="ribbon-item">
+            <div class="ribbon-label">P(Phishing)</div>
+            <div class="ribbon-val ribbon-val--prob" id="metric-prob">--%</div>
+          </div>
+          <div class="ribbon-item">
+            <div class="ribbon-label">Category</div>
+            <div class="ribbon-val" id="metric-category">--</div>
+          </div>
+          <div class="ribbon-item">
+            <div class="ribbon-label">Threat Subtype</div>
+            <div class="ribbon-val" id="metric-subtype">--</div>
+          </div>
+        </div>
+
+        <!-- TL;DR Box -->
+        <div class="tldr-box">
+          <div class="tldr-text" id="metric-summary">
+            <strong>TL;DR:</strong> Click a preset or run the pipeline to inspect real-time classification and XAI drivers.
+          </div>
+          <span class="dlp-pill" title="Sensitive PII is masked before any LLM request">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            DLP Sanitized
+          </span>
+        </div>
+
+        <!-- Dual-Explanation Panel: LIME vs. SHAP -->
+        <div class="dual-xai-box">
+          <div class="dual-xai-header">
+            <div>
+              <div class="dual-xai-title">Dual-Explanation Analysis: LIME vs. SHAP</div>
+              <div class="dual-xai-sub">Comparing word-level triggers against broader structural phishing patterns</div>
+            </div>
+            <span class="card-tag" id="xai-latency-pill">Local XAI Engine</span>
+          </div>
+
+          <div class="cx-preview">
+            <span class="cx-preview-label" id="diagram-email-title">Analyzed Message Excerpt</span>
+            <div class="cx-preview-body" id="diagram-email-body"></div>
+          </div>
+
+          <div class="cx-grid">
+            <div class="cx-panel">
+              <div class="cx-panel-title">LIME Word Attributions</div>
+              <div class="cx-panel-desc">Specific tokens pushing the prediction toward phishing or safe</div>
+              <div class="cx-bar-list" id="lime-bars-frame"></div>
+            </div>
+
+            <div class="cx-panel">
+              <div class="cx-panel-title">SHAP Structural Drivers</div>
+              <div class="cx-panel-desc">Game-theoretic feature contributions across 17 security signals</div>
+              <div class="cx-bar-list" id="shap-bars-frame"></div>
+            </div>
+          </div>
+
+          <div class="cx-footer">
+            <div class="cx-legend">
+              <span class="cx-legend-item"><span class="cx-dot cx-dot--risk"></span>Increases Phishing Risk (+)</span>
+              <span class="cx-legend-item"><span class="cx-dot cx-dot--safe"></span>Indicates Legitimate (-)</span>
+            </div>
+            <span>LIME = words · SHAP = structural patterns</span>
+          </div>
+        </div>
+
+        <!-- Gemini AI Enhancement Layer -->
+        <div class="section-eyebrow">Component 3: Gemini AI Enhancement Layer</div>
+        <div class="cognitive-card" id="cognitive-card">
+          <div class="tactics-container" id="tactics-container"></div>
+          <div class="cognitive-text" id="cognitive-text"></div>
+          <div class="threat-assessment-box" id="threat-assessment-box"></div>
+          <div class="guidance-alert" id="guidance-alert"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const BACKEND_URL = "http://127.0.0.1:8000";
+
+    // Theme Initialization & Persistence
+    const themeToggleBtn = document.getElementById("theme-toggle-btn");
+    function applyTheme(theme) {
+      const resolved = theme === "dark" ? "dark" : "light";
+      document.body.setAttribute("data-theme", resolved);
+      if (themeToggleBtn) {
+        themeToggleBtn.title = resolved === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
+      }
+    }
+
+    const savedTheme = localStorage.getItem("cipherDemoTheme");
+    const defaultTheme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    applyTheme(savedTheme || defaultTheme);
+
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener("click", () => {
+        const next = document.body.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        localStorage.setItem("cipherDemoTheme", next);
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatShapFeatureName(raw) {
+      const clean = String(raw || "").replace(/^"|"$/g, "").trim();
+      if (!clean) return "";
+      return clean
+        .split("_")
+        .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : ""))
+        .join(" ");
+    }
+
+    function highlightLimeTokens(rawText, limeDrivers) {
+      const snippet = String(rawText || "").trim().slice(0, 650);
+      if (!snippet) return "";
+      const tokenMap = new Map();
+      (limeDrivers || []).forEach((d) => {
+        const word = String(d.feature || "").replace(/^"|"$/g, "").trim();
+        if (word.length >= 2 && /^[a-zA-Z0-9'-]+$/.test(word)) {
+          const isRisk = d.bar_type === "risk" || d.direction === "RISK_INCREASING" || d.importance > 0;
+          tokenMap.set(word.toLowerCase(), isRisk ? "cx-hl-risk" : "cx-hl-safe");
+        }
+      });
+      if (tokenMap.size === 0) return escapeHtml(snippet);
+
+      const escaped = escapeHtml(snippet);
+      const words = Array.from(tokenMap.keys())
+        .sort((a, b) => b.length - a.length)
+        .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const rx = new RegExp(`\\b(${words.join("|")})\\b`, "gi");
+      return escaped.replace(rx, (match) => {
+        const cls = tokenMap.get(match.toLowerCase());
+        return cls ? `<span class="${cls}">${match}</span>` : match;
+      });
+    }
+
+    // Live Backend Health Check
+    async function checkBackendHealth() {
+      const dot = document.getElementById("backend-status-dot");
+      const text = document.getElementById("backend-status-text");
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/v1/health`);
+        if (!res.ok) throw new Error("Unhealthy");
+        const health = await res.json();
+        dot.classList.remove("is-offline");
+        text.innerText = `Engine Online · v${health.version || "2.2.0"}`;
+      } catch (_) {
+        dot.classList.add("is-offline");
+        text.innerText = "Backend Offline (Port 8000)";
+      }
+    }
+
+    const presets = {
+      diagram: {
+        sender: "security-alert@secure-bank-verify.com",
+        displayName: "Secure Bank Alert",
+        replyTo: "attacker-drop@secure-bank-verify.com",
+        subject: "Unusual activity detected on your account",
+        body: "Dear Customer, We detected unusual activity on your account.\nPlease verify your information immediately or your account will be suspended.\nClick here to confirm your details: http://secure-bank-verify.com",
+        urls: '[{"href":"http://secure-bank-verify.com","text":"Click here to confirm your details"}]'
+      },
+      phish: {
+        sender: "service-security@paypal-support-alert.xyz",
+        displayName: "PayPal Security Team",
+        replyTo: "attacker-drop@mail.ru",
+        subject: "URGENT: Your account has been suspended due to unauthorized access",
+        body: "Dear customer,\n\nWe detected multiple unauthorized login attempts on your banking account. Your account will be suspended within 24 hours unless you verify your password and identity immediately.\n\nClick below to update and confirm your security credentials.",
+        urls: '[{"href":"http://192.168.1.1/paypal/login.php","text":"Verify Account Now"}]'
+      },
+      invoice: {
+        sender: "billing@supplier-vendor-update.work",
+        displayName: "Supplier Accounting Office",
+        replyTo: "billing@supplier-vendor-update.work",
+        subject: "OVERDUE INVOICE #9021 - Immediate Action Required",
+        body: "Please find attached our overdue billing statement. Our banking coordinates have changed. Wire the pending remittance today to avoid penalty fees.",
+        urls: '[{"href":"http://supplier-vendor-update.work/invoice.pdf","text":"View Invoice PDF"}]'
+      },
+      benign: {
+        sender: "sarah.jenkins@company.com",
+        displayName: "Sarah Jenkins",
+        replyTo: "sarah.jenkins@company.com",
+        subject: "Q3 Engineering All-Hands Meeting Agenda",
+        body: "Hi team, thanks everyone for joining today's all-hands. The slides are uploaded to our internal drive. Please review the roadmap items before next Tuesday.",
+        urls: '[{"href":"https://drive.google.com/corp/meeting-notes","text":"Meeting Notes Slide Deck"}]'
+      }
+    };
+
+    document.getElementById("btn-preset-diagram").addEventListener("click", () => applyPreset("diagram"));
+    document.getElementById("btn-preset-phish").addEventListener("click", () => applyPreset("phish"));
+    document.getElementById("btn-preset-invoice").addEventListener("click", () => applyPreset("invoice"));
+    document.getElementById("btn-preset-benign").addEventListener("click", () => applyPreset("benign"));
+
+    document.getElementById("inbox-row-1").addEventListener("click", () => applyPreset("phish"));
+    document.getElementById("inbox-row-2").addEventListener("click", () => applyPreset("invoice"));
+    document.getElementById("inbox-row-3").addEventListener("click", () => applyPreset("benign"));
+
+    function applyPreset(key) {
+      document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+      const map = {
+        diagram: "btn-preset-diagram",
+        phish: "btn-preset-phish",
+        invoice: "btn-preset-invoice",
+        benign: "btn-preset-benign"
+      };
+      const activeBtn = document.getElementById(map[key]);
+      if (activeBtn) activeBtn.classList.add("active");
+
+      const p = presets[key];
+      document.getElementById("input-sender").value = p.sender;
+      document.getElementById("input-display-name").value = p.displayName;
+      document.getElementById("input-reply-to").value = p.replyTo;
+      document.getElementById("input-subject").value = p.subject;
+      document.getElementById("input-body").value = p.body;
+      document.getElementById("input-urls").value = p.urls;
+
+      runAnalysis();
+    }
+
+    document.getElementById("analysis-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runAnalysis();
+    });
+
+    async function runAnalysis() {
+      const submitBtn = document.getElementById("btn-run-analysis");
+      submitBtn.innerText = "Running TF-IDF + Logistic Regression + Dual XAI...";
+      submitBtn.disabled = true;
+
+      let urls = [];
+      try {
+        urls = JSON.parse(document.getElementById("input-urls").value);
+      } catch (_) {
+        urls = [];
+      }
+
+      const payload = {
+        sender: document.getElementById("input-sender").value,
+        display_name: document.getElementById("input-display-name").value,
+        reply_to: document.getElementById("input-reply-to").value,
+        subject: document.getElementById("input-subject").value,
+        body: document.getElementById("input-body").value,
+        urls: urls
+      };
+
+      try {
+        const response = await fetch(`${BACKEND_URL}/api/v1/analyze`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        document.getElementById("backend-status-dot").classList.remove("is-offline");
+        renderResults(data, payload);
+      } catch (err) {
+        console.warn("API error:", err);
+        document.getElementById("backend-status-dot").classList.add("is-offline");
+        document.getElementById("backend-status-text").innerText = "Backend Offline (Port 8000)";
+        document.getElementById("metric-summary").innerHTML =
+          "<strong>Error:</strong> Could not reach FastAPI backend on <code>http://127.0.0.1:8000</code>. Start <code>start_backend.bat</code> first.";
+      } finally {
+        submitBtn.innerText = "Execute Phishing Detection Pipeline";
+        submitBtn.disabled = false;
+      }
+    }
+
+    function renderResults(data, payload) {
+      const isPhish = data.verdict === "PHISHING";
+      const isReview = !isPhish && Boolean(data.is_uncertain);
+      const pPercent = (data.p_phish * 100).toFixed(1);
+
+      const badge = document.getElementById("tier-badge");
+      badge.innerText = isPhish ? "Phishing Detected" : (isReview ? "Review Recommended" : "Verified Safe");
+      badge.className = `verdict-pill ${isPhish ? "is-phish" : (isReview ? "is-review" : "is-safe")}`;
+
+      const probEl = document.getElementById("metric-prob");
+      probEl.innerText = `${pPercent}%`;
+      probEl.className = `ribbon-val ribbon-val--prob ${isPhish ? "ribbon-val--risk" : (isReview ? "ribbon-val--review" : "ribbon-val--safe")}`;
+
+      document.getElementById("metric-category").innerText = data.category || "General";
+      document.getElementById("metric-subtype").innerText = data.threat_subtype || "None (Benign)";
+
+      const cleanSummary = String(data.summary || "Summary generated from NLP and XAI feature analysis.")
+        .replace(/^(?:[🚨⚠️✓]\s*)?(?:THREAT|CAUTION|SAFE|REVIEW)?\s*TL;DR:\s*/i, "")
+        .trim();
+      document.getElementById("metric-summary").innerHTML = `<strong>TL;DR:</strong> ${escapeHtml(cleanSummary)}`;
+
+      const latencyEl = document.getElementById("xai-latency-pill");
+      if (latencyEl) {
+        latencyEl.innerText = data.latency_ms
+          ? `Local XAI · ${Number(data.latency_ms).toFixed(1)} ms`
+          : "Local XAI Engine";
+      }
+
+      const limeDrivers = (data.xai_layer && data.xai_layer.lime && data.xai_layer.lime.top_drivers) || [];
+      const shapDrivers = (data.xai_layer && data.xai_layer.shap && data.xai_layer.shap.top_drivers) || [];
+
+      const emailBody = (payload && payload.body) ? payload.body : document.getElementById("input-body").value.trim();
+      document.getElementById("diagram-email-title").innerText = isPhish ? "Analyzed Phishing Excerpt (LIME Token Highlights)" : "Analyzed Message Excerpt (LIME Token Highlights)";
+      document.getElementById("diagram-email-body").innerHTML = highlightLimeTokens(emailBody, limeDrivers);
+
+      renderDiagramBars("lime-bars-frame", limeDrivers, false);
+      renderDiagramBars("shap-bars-frame", shapDrivers, true);
+
+      const llm = data.llm_enhancement || {};
+      const tactics = (llm.zero_shot_social_engineering_tactics || [])
+        .map((t) => `<span class="tactic-chip">${escapeHtml(t)}</span>`)
+        .join("");
+      document.getElementById("tactics-container").innerHTML = tactics;
+      document.getElementById("cognitive-text").innerText = llm.human_readable_insight || "No additional insight returned.";
+      document.getElementById("threat-assessment-box").innerText =
+        `Emerging Threat Assessment: ${llm.emerging_threat_assessment || "None"}`;
+      document.getElementById("guidance-alert").innerHTML =
+        `<strong>Actionable Guidance:</strong> ${escapeHtml(llm.actionable_guidance || "Review sender domain and links carefully.")}`;
+    }
+
+    function renderDiagramBars(frameId, drivers, isShap) {
+      const frame = document.getElementById(frameId);
+      if (!drivers || drivers.length === 0) {
+        frame.innerHTML = '<div class="cx-empty">No decisive attributions found.</div>';
+        return;
+      }
+
+      const maxImportance = Math.max(...drivers.map((d) => Math.abs(d.importance || 0.1)), 0.15);
+
+      frame.innerHTML = drivers.map((d) => {
+        const isRisk = d.bar_type === "risk" || d.direction === "RISK_INCREASING" || d.importance > 0;
+        const normalized = Math.abs(d.importance) / maxImportance;
+        const widthPct = Math.min(100, Math.max(10, Math.round(normalized * 100)));
+        const rawName = String(d.feature || d.label || "").replace(/^"|"$/g, "");
+        const displayName = isShap ? formatShapFeatureName(rawName) : `"${rawName}"`;
+        const weightText = `${d.importance > 0 ? "+" : ""}${Number(d.importance).toFixed(2)}`;
+
+        return `
+          <div class="cx-bar-row">
+            <span class="cx-bar-label" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</span>
+            <div class="cx-bar-track">
+              <div class="cx-bar-fill ${isRisk ? "cx-bar-fill--risk" : "cx-bar-fill--safe"}" style="width: ${widthPct}%;"></div>
+            </div>
+            <span class="cx-bar-score ${isRisk ? "cx-bar-score--risk" : "cx-bar-score--safe"}">${escapeHtml(weightText)}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    checkBackendHealth();
+    applyPreset("diagram");
+  </script>
+</body>
+</html>

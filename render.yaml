@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: cipher-phishing-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_ENRICH_ANALYSIS
+        value: "0"

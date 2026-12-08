@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIPHER Privacy Policy</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 40px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #071224;
+      color: #e2e8f0;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #0f1d36;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 16px;
+      padding: 36px 40px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    h1 { color: #f8fafc; margin-top: 0; font-size: 28px; }
+    h2 { color: #38bdf8; margin-top: 28px; font-size: 18px; }
+    .meta { color: #94a3b8; font-size: 13px; margin-bottom: 24px; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    code {
+      background: rgba(56, 189, 248, 0.12);
+      color: #93c5fd;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>CIPHER Phishing Defense — Privacy Policy</h1>
+    <p class="meta">Effective Date: December 2026 &nbsp;|&nbsp; Version 2.2.0</p>
+
+    <p><strong>CIPHER Phishing Defense &amp; Security Assistant</strong> ("CIPHER") is designed to protect Gmail users from phishing, spoofing, and social engineering attacks while minimizing data exposure.</p>
+
+    <h2>1. What Data CIPHER Accesses</h2>
+    <ul>
+      <li><strong>Active Gmail Page Content (DOM Mode):</strong> When you visit <code>https://mail.google.com</code>, CIPHER reads visible email metadata (sender address, display name, subject, snippet/body text, attachment filenames, and hyperlink destinations) strictly to compute phishing risk scores, categories, and Dual XAI (SHAP &amp; LIME) explanations.</li>
+      <li><strong>Local Browser Storage:</strong> User preferences (UI theme, trusted sender allowlist, and temporary scan cache) are stored locally in your browser via <code>chrome.storage.local</code>.</li>
+    </ul>
+
+    <h2>2. Privacy-First Ephemeral DLP Sanitization</h2>
+    <ul>
+      <li><strong>Automatic Phishing Scans:</strong> Classification and SHAP/LIME explainability run through the CIPHER analysis engine without storing raw email bodies in any database.</li>
+      <li><strong>On-Demand Gemini AI Assistant:</strong> External Gemini AI requests are only made when you explicitly send a message in the floating CIPHER chatbot. Before transmission, CIPHER's Ephemeral DLP Gateway automatically redacts structured sensitive PII—including credit card numbers, Social Security Numbers (SSNs), phone numbers, API keys/secrets, and email mailbox usernames (replacing <code>user@domain.com</code> with <code>[USER]@domain.com</code>).</li>
+    </ul>
+
+    <h2>3. Data Retention, Sale, and Third-Party Sharing</h2>
+    <ul>
+      <li>We <strong>never sell, rent, or use</strong> your email content for advertising, marketing, or creditworthiness profiling.</li>
+      <li>Email bodies are processed transiently in memory to return real-time threat verdicts and are not permanently retained by CIPHER.</li>
+      <li>User-submitted false-positive/category corrections ("Fix Category") store only the corrected label, verdict, and metadata needed to honor your override.</li>
+    </ul>
+
+    <h2>4. Chrome Permissions Justification</h2>
+    <ul>
+      <li><code>https://mail.google.com/*</code> — Injects pre-open badges, in-thread security banners, link disarming, hover tooltips, and the assistant UI inside Gmail.</li>
+      <li><code>storage</code> — Saves your UI theme, trusted sender allowlist, and local scan cache.</li>
+      <li><code>activeTab</code> — Allows the extension popup to display live status for the currently active Gmail tab.</li>
+    </ul>
+
+    <h2>5. User Control &amp; Contact</h2>
+    <p>You can clear local allowlists/caches or uninstall CIPHER at any time from <code>chrome://extensions/</code>. For privacy inquiries or data questions, contact the CIPHER development team via our official project repository.</p>
+  </main>
+</body>
+</html>

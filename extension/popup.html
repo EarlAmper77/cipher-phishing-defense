@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>CIPHER Analytics Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="popup-body" data-theme="light">
+  <div class="popup-container">
+    <!-- Header -->
+    <header class="popup-header">
+      <div class="brand-row">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <h1 class="brand-title">CIPHER</h1>
+      </div>
+      <div class="popup-header-right">
+        <div class="status-badge" id="status-badge">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-text">Engine Online</span>
+        </div>
+        <button type="button" class="popup-theme-btn" id="popup-theme-toggle" title="Toggle light/dark theme" aria-label="Toggle light or dark theme">
+          <svg class="theme-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="theme-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Segmented Navigation Tabs -->
+    <nav class="popup-tabs" role="tablist">
+      <button type="button" class="popup-tab-btn is-active" data-tab="overview" role="tab" aria-selected="true">Overview</button>
+      <button type="button" class="popup-tab-btn" data-tab="xai" role="tab" aria-selected="false">XAI &amp; Allowlist</button>
+    </nav>
+
+    <!-- TAB 1: Overview -->
+    <div class="popup-tab-panel is-active" id="tab-overview" role="tabpanel">
+      <!-- Unified Hero Verdict + Risk + Urgency Card -->
+      <section class="urgency-section hero-verdict-card">
+        <div class="hero-top-row">
+          <div>
+            <div class="urgency-title">Active Email Status</div>
+            <div class="hero-verdict-pill" id="verdict-text">Standby</div>
+          </div>
+          <div class="hero-prob-block">
+            <div class="metric-label">Risk Score</div>
+            <div class="metric-value" id="phish-probability">--%</div>
+          </div>
+        </div>
+
+        <div class="urgency-header hero-urgency-header">
+          <span class="urgency-sub-label">Urgency Indicator</span>
+          <span class="urgency-score-text" id="urgency-score-text">0 / 100</span>
+        </div>
+        <div class="urgency-track">
+          <div class="urgency-fill level-low" id="urgency-fill-bar"></div>
+        </div>
+        <div class="urgency-caption" id="urgency-caption">
+          Select an email in Gmail to inspect its real-time threat score.
+        </div>
+      </section>
+
+      <!-- Compact 3-Stat Strip -->
+      <section class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Scanned</div>
+          <div class="metric-value" id="scanned-count">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Threats</div>
+          <div class="metric-value highlight-danger" id="threats-count">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Overrides</div>
+          <div class="metric-value" id="feedback-count">0</div>
+        </div>
+      </section>
+
+      <!-- Category Distribution -->
+      <section class="urgency-section">
+        <div class="urgency-header">
+          <span class="urgency-title">Category Distribution</span>
+          <span class="urgency-score-text" id="cat-total-count">0 emails</span>
+        </div>
+        <div class="category-breakdown-list" id="category-breakdown-list">
+          <div class="category-stat-row"><span>Work</span><span class="category-stat-val" id="cat-work">0</span></div>
+          <div class="category-stat-row"><span>Finance</span><span class="category-stat-val" id="cat-finance">0</span></div>
+          <div class="category-stat-row"><span>Security Alerts</span><span class="category-stat-val" id="cat-security">0</span></div>
+          <div class="category-stat-row"><span>Receipts / Orders</span><span class="category-stat-val" id="cat-receipts">0</span></div>
+          <div class="category-stat-row"><span>Newsletters</span><span class="category-stat-val" id="cat-newsletters">0</span></div>
+          <div class="category-stat-row category-stat-row--threat">
+            <span class="cat-threat-label"><span class="cat-threat-dot" aria-hidden="true"></span>Phishing Threats</span>
+            <span class="category-stat-val cat-threats-glow" id="cat-threats">0</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: Dual XAI & Allowlist -->
+    <div class="popup-tab-panel" id="tab-xai" role="tabpanel">
+      <!-- Dual-Explanation Approach: LIME vs. SHAP -->
+      <section class="dual-xai-popup-section" id="dual-xai-section">
+        <div class="dual-xai-popup-header">
+          <span class="dual-xai-popup-title">Dual XAI: LIME vs. SHAP</span>
+          <span class="dual-xai-legend">
+            <span class="dual-xai-dot dual-xai-dot--risk"></span>Risk
+            <span class="dual-xai-dot dual-xai-dot--safe"></span>Safe
+          </span>
+        </div>
+
+        <div class="dual-xai-mini-grid">
+          <div class="mini-card lime-mini">
+            <div class="mini-title">LIME Words</div>
+            <div class="mini-bars-frame" id="popup-lime-bars">
+              <div class="mini-empty">Select email in Gmail</div>
+            </div>
+          </div>
+          <div class="mini-card shap-mini">
+            <div class="mini-title">SHAP Patterns</div>
+            <div class="mini-bars-frame" id="popup-shap-bars">
+              <div class="mini-empty">Select email in Gmail</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dual-xai-popup-caption">
+          LIME highlights specific words; SHAP identifies broader structural phishing patterns.
+        </div>
+      </section>
+
+      <!-- Trusted Senders Allowlist -->
+      <section class="allowlist-details">
+        <div class="allowlist-summary">Trusted Sender Allowlist</div>
+        <div class="allowlist-body">
+          <input type="text" id="allowlist-input" class="allowlist-input" placeholder="e.g. @company.com or sender@gmail.com">
+          <button type="button" id="allowlist-add-btn" class="allowlist-add-btn">Add Trusted Sender</button>
+          <div id="allowlist-items" class="allowlist-items"></div>
+        </div>
+      </section>
+
+      <!-- Full Unread Pre-Scan (Official Gmail Read-Only API) -->
+      <section class="allowlist-details gmail-api-card">
+        <div class="gmail-api-header">
+          <span class="allowlist-summary">Full Unread Pre-Scan</span>
+          <span class="gmail-api-badge" id="gmail-api-badge">DOM Mode</span>
+        </div>
+        <div class="urgency-caption" id="gmail-api-caption">
+          Connect read-only Gmail API to scan full email bodies &amp; links before opening (keeps emails unread).
+        </div>
+        <div class="gmail-api-actions">
+          <button type="button" id="gmail-connect-btn" class="allowlist-add-btn">Connect Gmail (Read-Only)</button>
+          <button type="button" id="gmail-disconnect-btn" class="gmail-disconnect-btn" hidden>Disconnect</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="popup-footer">
+      <span class="footer-badge">CIPHER v2.2.0</span>
+      <a href="http://127.0.0.1:8000/docs" target="_blank" class="footer-link">API Docs ↗</a>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>

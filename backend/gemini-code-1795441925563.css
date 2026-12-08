@@ -1,0 +1,284 @@
+/* ==========================================================================
+   CIPHER In-Thread Security Banner — Native Gmail Harmony
+   ========================================================================== */
+.cipher-banner {
+  /* Typography */
+  font-family: "Google Sans", Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  box-sizing: border-box;
+  margin: 0 0 16px 0;
+  border-radius: 10px;
+  border: 1px solid var(--cb-border);
+  background: var(--cb-bg);
+  color: var(--cb-text);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+
+  /* Default Light Mode Surfaces */
+  --cb-surface-subtle: rgba(15, 23, 42, 0.04);
+  --cb-text: #1e293b;
+  --cb-text-muted: #475569;
+  --cb-pill-bg: rgba(255, 255, 255, 0.85);
+  --cb-pill-border: rgba(15, 23, 42, 0.12);
+  --cb-btn-ghost-hover: rgba(15, 23, 42, 0.06);
+}
+
+.cipher-banner * {
+  box-sizing: border-box;
+}
+
+/* --- Status Palettes (Light Mode) --- */
+.cipher-banner[data-status="phishing"] {
+  --cb-bg: #fef2f2;
+  --cb-border: #fecaca;
+  --cb-accent: #dc2626;
+  --cb-accent-hover: #b91c1c;
+  --cb-accent-soft: #fee2e2;
+  --cb-accent-text: #991b1b;
+}
+
+.cipher-banner[data-status="review"] {
+  --cb-bg: #fffbeb;
+  --cb-border: #fde68a;
+  --cb-accent: #d97706;
+  --cb-accent-hover: #b45309;
+  --cb-accent-soft: #fef3c7;
+  --cb-accent-text: #92400e;
+}
+
+.cipher-banner[data-status="safe"] {
+  --cb-bg: #f0fdf4;
+  --cb-border: #bbf7d0;
+  --cb-accent: #16a34a;
+  --cb-accent-hover: #15803d;
+  --cb-accent-soft: #dcfce7;
+  --cb-accent-text: #166534;
+}
+
+/* --- Dark Mode Override (Gmail Dark Theme) --- */
+.cipher-banner[data-theme="dark"] {
+  --cb-surface-subtle: rgba(255, 255, 255, 0.05);
+  --cb-text: #f1f5f9;
+  --cb-text-muted: #94a3b8;
+  --cb-pill-bg: rgba(15, 23, 42, 0.65);
+  --cb-pill-border: rgba(255, 255, 255, 0.12);
+  --cb-btn-ghost-hover: rgba(255, 255, 255, 0.08);
+}
+
+.cipher-banner[data-theme="dark"][data-status="phishing"] {
+  --cb-bg: #261419;
+  --cb-border: rgba(248, 113, 113, 0.35);
+  --cb-accent: #ef4444;
+  --cb-accent-hover: #dc2626;
+  --cb-accent-soft: rgba(239, 68, 68, 0.16);
+  --cb-accent-text: #fca5a5;
+}
+
+.cipher-banner[data-theme="dark"][data-status="review"] {
+  --cb-bg: #241c11;
+  --cb-border: rgba(251, 191, 36, 0.35);
+  --cb-accent: #f59e0b;
+  --cb-accent-hover: #d97706;
+  --cb-accent-soft: rgba(245, 158, 11, 0.16);
+  --cb-accent-text: #fcd34d;
+}
+
+.cipher-banner[data-theme="dark"][data-status="safe"] {
+  --cb-bg: #10231b;
+  --cb-border: rgba(74, 222, 128, 0.3);
+  --cb-accent: #22c55e;
+  --cb-accent-hover: #16a34a;
+  --cb-accent-soft: rgba(34, 197, 94, 0.14);
+  --cb-accent-text: #86efac;
+}
+
+/* --- Layout Structure --- */
+.cb-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 16px;
+}
+
+.cb-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cb-status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--cb-accent-soft);
+  color: var(--cb-accent);
+  flex-shrink: 0;
+}
+
+.cb-title-stack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.cb-verdict {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cb-accent-text);
+  letter-spacing: -0.01em;
+}
+
+/* --- Metadata Pills --- */
+.cb-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  background: var(--cb-pill-bg);
+  border: 1px solid var(--cb-pill-border);
+  color: var(--cb-text-muted);
+  white-space: nowrap;
+}
+
+.cb-pill--risk {
+  color: var(--cb-accent-text);
+  border-color: var(--cb-border);
+  background: var(--cb-accent-soft);
+  font-weight: 600;
+}
+
+.cb-pill--dlp {
+  color: #0369a1;
+  border-color: rgba(2, 132, 199, 0.25);
+  background: rgba(14, 165, 233, 0.1);
+}
+
+.cipher-banner[data-theme="dark"] .cb-pill--dlp {
+  color: #7dd3fc;
+}
+
+/* --- Action Buttons (Clear Visual Hierarchy) --- */
+.cb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
+}
+
+.cb-btn:active {
+  transform: scale(0.98);
+}
+
+/* Primary CTA */
+.cb-btn--primary {
+  background: var(--cb-accent);
+  color: #ffffff;
+}
+.cb-btn--primary:hover {
+  background: var(--cb-accent-hover);
+}
+
+/* Secondary Outline */
+.cb-btn--secondary {
+  background: var(--cb-pill-bg);
+  border-color: var(--cb-pill-border);
+  color: var(--cb-text);
+}
+.cb-btn--secondary:hover {
+  background: var(--cb-btn-ghost-hover);
+}
+
+/* Subtle Ghost (Feedback / Override) */
+.cb-btn--ghost {
+  background: transparent;
+  color: var(--cb-text-muted);
+  padding: 6px 8px;
+}
+.cb-btn--ghost:hover {
+  background: var(--cb-btn-ghost-hover);
+  color: var(--cb-text);
+}
+
+/* --- Executive TL;DR Body --- */
+.cb-body {
+  padding: 10px 16px 12px 16px;
+  border-top: 1px solid var(--cb-border);
+  background: var(--cb-surface-subtle);
+  border-radius: 0 0 9px 9px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.cb-tldr {
+  margin: 0;
+  color: var(--cb-text);
+  flex: 1 1 320px;
+}
+
+.cb-tldr strong {
+  color: var(--cb-accent-text);
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.cb-action-callout {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cb-accent-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+/* --- Progressive Disclosure for SAFE Emails (<details>) --- */
+.cipher-banner details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.cipher-banner details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cb-chevron {
+  color: var(--cb-text-muted);
+  transition: transform 180ms ease;
+}
+
+.cipher-banner details[open] .cb-chevron {
+  transform: rotate(180deg);
+}

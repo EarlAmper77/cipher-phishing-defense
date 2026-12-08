@@ -1,0 +1,105 @@
+{
+  "dataset": {
+    "train_rows": 65988,
+    "test_rows": 16498,
+    "test_benign": 7919,
+    "test_phishing": 8579
+  },
+  "standard_test_set": {
+    "default_tfidf_baseline": {
+      "accuracy_pct": 98.35,
+      "precision_pct": 98.08,
+      "recall_pct": 98.76,
+      "f1_score_pct": 98.42,
+      "roc_auc": 0.9986,
+      "specificity_pct": 97.9,
+      "fpr_pct": 2.1,
+      "fnr_pct": 1.24,
+      "tp": 8473,
+      "tn": 7753,
+      "fp": 166,
+      "fn": 106,
+      "train_fit_ms": 2834.09,
+      "mean_pipeline_ms_per_email": 0.1947,
+      "feature_count": 552812
+    },
+    "matched_tfidf_only": {
+      "accuracy_pct": 97.78,
+      "precision_pct": 97.47,
+      "recall_pct": 98.29,
+      "f1_score_pct": 97.88,
+      "roc_auc": 0.9972,
+      "specificity_pct": 97.23,
+      "fpr_pct": 2.77,
+      "fnr_pct": 1.71,
+      "tp": 8432,
+      "tn": 7700,
+      "fp": 219,
+      "fn": 147,
+      "train_fit_ms": 295.34,
+      "mean_pipeline_ms_per_email": 0.3125,
+      "feature_count": 3000
+    },
+    "cipher_hybrid_model": {
+      "accuracy_pct": 97.74,
+      "precision_pct": 97.47,
+      "recall_pct": 98.2,
+      "f1_score_pct": 97.83,
+      "roc_auc": 0.9972,
+      "specificity_pct": 97.23,
+      "fpr_pct": 2.77,
+      "fnr_pct": 1.8,
+      "tp": 8425,
+      "tn": 7700,
+      "fp": 219,
+      "fn": 154,
+      "train_fit_ms": 365.53,
+      "mean_pipeline_ms_per_email": 0.8095,
+      "feature_count": 3017
+    }
+  },
+  "adversarial_obfuscation_stress_test": {
+    "default_tfidf_baseline": {
+      "accuracy_pct": 98.81,
+      "precision_pct": 98.1,
+      "recall_pct": 99.65,
+      "f1_score_pct": 98.87,
+      "roc_auc": 0.9988,
+      "specificity_pct": 97.9,
+      "fpr_pct": 2.1,
+      "fnr_pct": 0.35,
+      "tp": 8549,
+      "tn": 7753,
+      "fp": 166,
+      "fn": 30
+    },
+    "matched_tfidf_only": {
+      "accuracy_pct": 97.73,
+      "precision_pct": 97.47,
+      "recall_pct": 98.19,
+      "f1_score_pct": 97.83,
+      "roc_auc": 0.9965,
+      "specificity_pct": 97.23,
+      "fpr_pct": 2.77,
+      "fnr_pct": 1.81,
+      "tp": 8424,
+      "tn": 7700,
+      "fp": 219,
+      "fn": 155
+    },
+    "cipher_hybrid_model": {
+      "accuracy_pct": 98.47,
+      "precision_pct": 97.5,
+      "recall_pct": 99.62,
+      "f1_score_pct": 98.55,
+      "roc_auc": 0.9992,
+      "specificity_pct": 97.23,
+      "fpr_pct": 2.77,
+      "fnr_pct": 0.38,
+      "tp": 8546,
+      "tn": 7700,
+      "fp": 219,
+      "fn": 33
+    }
+  }
+}

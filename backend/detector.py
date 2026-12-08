@@ -4,6 +4,9 @@ Implements TF-IDF vectorization paired with custom NLP features, a Logistic Regr
 and dual-paradigm feature interpretability via both SHAP and LIME.
 """
 
+import os
+import re
+import joblib
 import numpy as np
 from typing import Dict, Any, List, Tuple, Optional
 from sklearn.linear_model import LogisticRegression
@@ -54,8 +57,56 @@ class LogisticRegressionPhishingDetector:
         self.lime_explainer = None
         self.training_data = None
         self.categorizer = EmailCategorizer()
+
+        # Real 65,988-email trained TF-IDF + Logistic Regression model artifact
+        self.real_vectorizer = None
+        self.real_classifier = None
+        self.real_feature_names: List[str] = []
+        self.has_real_model = False
+        self.real_model_metrics: Dict[str, Any] = {}
         
         self._init_and_train_model()
+        self._load_real_model()
+
+    def _load_real_model(self):
+        """Loads the production TF-IDF + Logistic Regression model trained on 65,988 real emails."""
+        model_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cipher_tfidf_lr.joblib")
+        if not os.path.exists(model_path):
+            return
+        try:
+            artifact = joblib.load(model_path)
+            self.real_vectorizer = artifact.get("vectorizer")
+            self.real_classifier = artifact.get("classifier")
+            self.real_feature_names = artifact.get("feature_names") or []
+            self.real_model_metrics = artifact.get("metrics") or {}
+            if self.real_vectorizer is not None and self.real_classifier is not None:
+                self.has_real_model = True
+        except Exception as exc:
+            print(f"[CIPHER] Warning: failed to load {model_path}: {exc}")
+            self.has_real_model = False
+
+    def _predict_real_tfidf(self, email_text: str) -> Tuple[Optional[float], List[Tuple[str, float]]]:
+        """Runs the real 65,988-email TF-IDF + Logistic Regression model and returns (p_phish, token_contribs)."""
+        if not self.has_real_model or not email_text or not email_text.strip():
+            return None, []
+        norm_text = re.sub(r"[^a-zA-Z0-9\s]", " ", email_text.lower()).strip()
+        if not norm_text:
+            return None, []
+        x_tfidf = self.real_vectorizer.transform([norm_text])
+        p_text = float(self.real_classifier.predict_proba(x_tfidf)[0][1])
+
+        # Exact per-token linear log-odds contributions (tfidf_i * w_i) for LIME word attribution
+        contribs: List[Tuple[str, float]] = []
+        nz_cols = x_tfidf.nonzero()[1]
+        if len(nz_cols) > 0:
+            coefs = self.real_classifier.coef_[0]
+            for col in nz_cols:
+                tok = self.real_feature_names[col] if col < len(self.real_feature_names) else ""
+                if not tok or len(tok) < 2:
+                    continue
+                val = float(x_tfidf[0, col] * coefs[col])
+                contribs.append((tok, val))
+        return p_text, contribs
 
     def _init_and_train_model(self):
         """
@@ -176,9 +227,10 @@ class LogisticRegressionPhishingDetector:
         """
         x_vec = self.extract_full_vector(email_text, nlp_feature_dict)
         
-        # 1. Logistic Regression Prediction
+        # 1. Logistic Regression Prediction (Structural NLP + Real 65,988-email TF-IDF Model)
         prob_dist = self.model.predict_proba(x_vec)[0]
-        p_phish = float(prob_dist[1])
+        p_struct = float(prob_dist[1])
+        p_text, real_token_contribs = self._predict_real_tfidf(email_text)
 
         # Sender Signals (computed first so authentic official domains aren't misclassified by footer disclaimers)
         meta = email_metadata or {}
@@ -210,7 +262,7 @@ class LogisticRegressionPhishingDetector:
             num_urls > 0 or has_evasion
         )
 
-        # Check if sender domain officially matches a known legitimate brand (e.g. accounts.google.com, amazon.com)
+        # Check if sender domain officially matches a known legitimate brand or verified academic/gov institution
         sender_domain = sender_signals.get("sender_domain", "")
         is_verified_official_brand = False
         if sender_domain and not has_structural_risk:
@@ -218,14 +270,26 @@ class LogisticRegressionPhishingDetector:
                 if any(sender_domain == d or sender_domain.endswith("." + d) for d in legit_domains):
                     is_verified_official_brand = True
                     break
+            if not is_verified_official_brand and (
+                sender_domain.endswith(".edu") or ".edu." in sender_domain
+                or ".ac." in sender_domain
+                or sender_domain.endswith(".gov") or ".gov." in sender_domain
+            ):
+                is_verified_official_brand = True
 
         text_lower = email_text.lower()
         phish_keywords = ["suspend", "unauthoriz", "verify", "password", "security alert", "compromis", "locked", "billing", "wire", "urgent", "action required", "immediate"]
         found_keywords = [w for w in phish_keywords if w in text_lower]
 
         # Spam / illicit scam lures (pharma, dating scams, adult, solicitations)
-        scam_keywords = ["rx", "narcotic", "erectile", "medication", "pharmacy", "substance", "herbal", "chemist", "viagra", "cialis", "craving", "intimate", "dating", "discounts"]
-        has_scam_lure = any(w in text_lower for w in scam_keywords)
+        scam_keywords = ["rx", "narcotic", "erectile", "medication", "pharmacy", "substance", "herbal", "chemist", "viagra", "cialis", "craving", "intimate", "dating", "porno", "porn"]
+        has_scam_lure = any(re.search(rf'\b{re.escape(w)}\b', text_lower) for w in scam_keywords)
+
+        # BEC / executive impersonation lures
+        has_bec_lure = any(p in text_lower for p in [
+            "gift card", "gift cards", "are you at your desk", "quick favor",
+            "wire urgently", "keep this strictly confidential", "keep this confidential"
+        ])
 
         # Distinguish passive security disclaimers ("never share your password") from active credential/urgency lures
         has_active_lure = has_cta or any(p in text_lower for p in [
@@ -234,18 +298,34 @@ class LogisticRegressionPhishingDetector:
             "verify your password", "confirm your details", "wire transfer", "overdue invoice"
         ])
 
+        # Fuse real 65,988-email TF-IDF Logistic Regression probability with structural NLP probability
+        if p_text is not None:
+            if is_verified_official_brand and not has_structural_risk and not has_active_lure and not has_scam_lure and not has_bec_lure:
+                # Authentic official brand / .edu / .gov notifications with zero structural risks
+                p_phish = min(p_struct, 0.18)
+            else:
+                p_phish = max(p_text, p_struct)
+        else:
+            p_phish = p_struct
+
         if is_brand_spoof and (has_urgency or has_financial or has_cta or found_keywords):
             p_phish = max(p_phish, 0.92)
         elif is_brand_spoof:
-            p_phish = max(p_phish, 0.75)
+            p_phish = max(p_phish, 0.78)
+        elif has_url_typosquat or has_sender_typosquat or has_ip_or_short_url:
+            p_phish = max(p_phish, 0.88)
+        elif has_evasion:
+            p_phish = max(p_phish, 0.85)
         elif has_reply_mismatch:
-            p_phish = max(p_phish, 0.75)
+            p_phish = max(p_phish, 0.78)
         elif has_suspect_tld and (has_urgency or has_cta or found_keywords or has_scam_lure):
             p_phish = max(p_phish, 0.88)
         elif has_suspect_tld:
-            p_phish = max(p_phish, 0.70)
-        elif (has_url_typosquat or num_urls > 0) and has_scam_lure:
+            p_phish = max(p_phish, 0.72)
+        elif has_bec_lure and not is_verified_official_brand:
             p_phish = max(p_phish, 0.85)
+        elif has_scam_lure and not is_verified_official_brand:
+            p_phish = max(p_phish, 0.84)
         elif len(found_keywords) >= 2 and (has_structural_risk or (has_active_lure and not is_verified_official_brand)):
             p_phish = max(p_phish, 0.82)
 
@@ -266,7 +346,9 @@ class LogisticRegressionPhishingDetector:
         
         # 3. Dual-Explanation drivers
         # LIME: Local perturbation on specific words in the email text
-        top_lime_drivers = self._compute_lime_word_drivers(email_text, p_phish, nlp_feature_dict)
+        top_lime_drivers = self._compute_lime_word_drivers(
+            email_text, p_phish, nlp_feature_dict, real_token_contribs=real_token_contribs
+        )
         
         # SHAP: Cooperative game theory on broader phishing patterns
         top_shap_drivers = self._compute_shap_pattern_drivers(
@@ -317,13 +399,19 @@ class LogisticRegressionPhishingDetector:
             "lime": lime_payload
         }
 
-    def _compute_lime_word_drivers(self, email_text: str, p_phish: float, nlp_feature_dict: Dict[str, float]) -> List[Dict[str, Any]]:
+    def _compute_lime_word_drivers(
+        self,
+        email_text: str,
+        p_phish: float,
+        nlp_feature_dict: Dict[str, float],
+        real_token_contribs: Optional[List[Tuple[str, float]]] = None,
+    ) -> List[Dict[str, Any]]:
         """
         LIME Explanation:
         Local approximation of model decision through feature perturbation.
         Highlights specific words in the email, providing positive (+red) and negative (-green) weights.
+        Uses real TF-IDF Logistic Regression token contributions when available.
         """
-        import re
         raw_tokens = re.findall(r'\b[a-zA-Z]{2,}\b', email_text)
         
         # Canonical weights for threat keywords
@@ -393,6 +481,7 @@ class LogisticRegressionPhishingDetector:
 
         word_scores = []
         seen = set()
+        scored_tokens = set()
 
         # Find words present in this email (preserving display token for exact match when appropriate)
         for raw_tok in raw_tokens:
@@ -406,10 +495,27 @@ class LogisticRegressionPhishingDetector:
                 base_w = threat_keyword_weights[token]
                 score = round(base_w if p_phish >= 0.5 else base_w * 0.4, 2)
                 word_scores.append((display_tok, score, "risk"))
+                scored_tokens.add(token)
             elif token in benign_keyword_weights:
                 base_w = benign_keyword_weights[token]
                 score = round(base_w, 2)
                 word_scores.append((display_tok, score, "safe"))
+                scored_tokens.add(token)
+
+        # Merge real 65,988-email TF-IDF Logistic Regression token attributions so LIME reflects actual email words
+        if real_token_contribs:
+            max_abs = max((abs(v) for _, v in real_token_contribs), default=1.0) or 1.0
+            for tok, raw_w in real_token_contribs:
+                tok_l = tok.lower()
+                if tok_l in scored_tokens or tok_l.isdigit() or abs(raw_w) < 0.05:
+                    continue
+                if not any(ch.isalpha() for ch in tok_l):
+                    continue
+                scored_tokens.add(tok_l)
+                scaled = round(max(-0.22, min(0.22, (raw_w / max_abs) * 0.18)), 2)
+                if scaled == 0.0:
+                    continue
+                word_scores.append((tok, scaled, "risk" if scaled > 0 else "safe"))
 
         risk_drivers = [item for item in word_scores if item[2] == "risk"]
         safe_drivers = [item for item in word_scores if item[2] == "safe"]

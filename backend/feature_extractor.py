@@ -15,8 +15,60 @@ TARGET_BRANDS = [
     "google", "microsoft", "apple", "paypal", "amazon", "netflix",
     "chase", "bankofamerica", "wellsfargo", "facebook", "instagram",
     "linkedin", "dropbox", "docusign", "irs", "usps", "fedex", "dhl",
-    "cnn", "bbc", "yahoo", "ebay", "walmart", "twitter"
+    "cnn", "bbc", "yahoo", "ebay", "walmart", "twitter",
+    "bdo", "bpi", "gcash", "maya", "stripe", "github", "uber"
 ]
+
+# Official registrable roots for protected brands (used to detect brand-in-URL spoofing)
+BRAND_OFFICIAL_ROOTS = {
+    "google": {"google.com", "gmail.com", "googlemail.com", "gstatic.com", "googleusercontent.com", "youtube.com"},
+    "microsoft": {"microsoft.com", "live.com", "office.com", "office365.com", "outlook.com", "microsoftonline.com"},
+    "apple": {"apple.com", "icloud.com"},
+    "paypal": {"paypal.com", "paypalobjects.com"},
+    "amazon": {"amazon.com", "amazon.co.uk", "amazon.de", "amazonaws.com", "a.co"},
+    "netflix": {"netflix.com"},
+    "chase": {"chase.com", "jpmorganchase.com"},
+    "bankofamerica": {"bankofamerica.com", "bofa.com"},
+    "wellsfargo": {"wellsfargo.com"},
+    "facebook": {"facebook.com", "fb.com", "facebookmail.com", "meta.com"},
+    "instagram": {"instagram.com", "meta.com"},
+    "linkedin": {"linkedin.com", "licdn.com"},
+    "dropbox": {"dropbox.com"},
+    "docusign": {"docusign.com", "docusign.net"},
+    "irs": {"irs.gov"},
+    "usps": {"usps.com"},
+    "fedex": {"fedex.com"},
+    "dhl": {"dhl.com"},
+    "cnn": {"cnn.com"},
+    "bbc": {"bbc.co.uk", "bbc.com"},
+    "yahoo": {"yahoo.com"},
+    "ebay": {"ebay.com"},
+    "walmart": {"walmart.com"},
+    "twitter": {"twitter.com", "x.com"},
+    "bdo": {"bdo.com.ph"},
+    "bpi": {"bpi.com.ph"},
+    "gcash": {"gcash.com"},
+    "maya": {"maya.ph", "paymaya.com"},
+    "stripe": {"stripe.com"},
+    "github": {"github.com"},
+    "uber": {"uber.com"},
+}
+
+# Legitimate platforms whose notifications legitimately mention other company names (e.g. LinkedIn job alerts)
+TRUSTED_PLATFORM_ROOTS = {
+    "linkedin.com", "github.com", "google.com", "youtube.com", "glassdoor.com",
+    "indeed.com", "substack.com", "medium.com", "reddit.com", "x.com", "twitter.com",
+    "facebookmail.com", "facebook.com", "shein.com", "sheinnotice.com", "shopee.ph",
+    "lazada.com.ph", "uber.com", "grab.com", "stripe.com", "amazon.com", "apple.com",
+    "microsoft.com", "paypal.com", "bdo.com.ph", "bpi.com.ph", "gcash.com", "maya.ph"
+}
+
+# Phishing lure URL tokens on non-first-party domains
+PHISH_URL_TOKENS = (
+    "login", "signin", "sign-in", "verify", "verification", "password", "passwd",
+    "reset", "confirm", "secure", "account", "banking", "wallet", "auth",
+    "webmail", "update-billing", "invoice", "restore", "unlock", "suspend"
+)
 
 SUSPICIOUS_TLDS = {
     "xyz", "top", "tk", "ml", "ga", "cf", "gq", "icu", "work", "loan",
@@ -177,11 +229,24 @@ def extract_features(
     # Check display name & subject spoofing (e.g. claims "Google", "PayPal", "Bank", but sender is not authentic)
     display_name_lower = display_name.lower()
     subject_lower = subject.lower()
+    is_trusted_platform_sender = sender_root in TRUSTED_PLATFORM_ROOTS
     display_brand_spoof = 0.0
     for brand in TARGET_BRANDS:
-        brand_claimed = (brand in display_name_lower) or (brand in subject_lower and "all-hands" not in subject_lower and "meeting" not in subject_lower)
-        if brand_claimed:
-            if not sender_domain or (brand not in sender_domain and not sender_domain.startswith(brand)):
+        brand_pat = rf'\b{re.escape(brand)}\b'
+        in_display = bool(re.search(brand_pat, display_name_lower))
+        in_subject = (
+            not is_trusted_platform_sender
+            and bool(re.search(brand_pat, subject_lower))
+            and "all-hands" not in subject_lower
+            and "meeting" not in subject_lower
+        )
+        if in_display or in_subject:
+            official_roots = BRAND_OFFICIAL_ROOTS.get(brand, set())
+            if official_roots:
+                matches_official = bool(sender_root) and (sender_root in official_roots)
+            else:
+                matches_official = bool(sender_domain) and (sender_domain == f"{brand}.com" or sender_domain.endswith(f".{brand}.com"))
+            if not sender_domain or not matches_official:
                 display_brand_spoof = 1.0
                 break
 
@@ -221,7 +286,19 @@ def extract_features(
         is_ip = bool(IP_URL_REGEX.match(raw_u))
         is_shortener = any(u_domain == shortener or u_domain.endswith("." + shortener) for shortener in URL_SHORTENERS)
         u_dist, _ = min_brand_levenshtein(u_domain)
-        is_typo = (1 <= u_dist <= 2) or any(h in u_domain for h in ["spaces.live.com", "narod.ru", "blogspot.com"])
+        # Detect protected brand embedded inside an unofficial URL hostname (e.g. login-microsoft-auth-portal.net)
+        is_brand_url_spoof = False
+        if u_domain and u_root not in BENIGN_THIRD_PARTY_ROOTS:
+            for brand, official_roots in BRAND_OFFICIAL_ROOTS.items():
+                if u_root in official_roots:
+                    continue
+                if len(brand) >= 4 and brand in u_domain:
+                    is_brand_url_spoof = True
+                    break
+                if len(brand) < 4 and re.search(rf'(?:^|[.-]){re.escape(brand)}(?:[.-]|$)', u_domain):
+                    is_brand_url_spoof = True
+                    break
+        is_typo = (1 <= u_dist <= 2) or is_brand_url_spoof or any(h in u_domain for h in ["spaces.live.com", "narod.ru", "blogspot.com"])
 
         anchor_mismatch = False
         if isinstance(u, dict):
@@ -238,7 +315,19 @@ def extract_features(
         if is_typo or anchor_mismatch:
             url_typosquat = 1.0
 
-        is_suspicious_url = is_ip or is_shortener or is_typo or anchor_mismatch or (u_tld in SUSPICIOUS_TLDS) or ("@" in raw_u)
+        # Detect third-party HTTPS credential/phishing-lure URLs (e.g. https://webmail-reset-portal.net/login)
+        is_third_party_lure_url = (
+            bool(u_root)
+            and u_root != sender_root
+            and u_root not in BENIGN_THIRD_PARTY_ROOTS
+            and u_root not in TRUSTED_PLATFORM_ROOTS
+            and any(tok in raw_u.lower() for tok in PHISH_URL_TOKENS)
+        )
+
+        is_suspicious_url = (
+            is_ip or is_shortener or is_typo or anchor_mismatch
+            or (u_tld in SUSPICIOUS_TLDS) or ("@" in raw_u) or is_third_party_lure_url
+        )
 
         # Standard HTTPS links from a clean sender with zero suspicious URL signals (first-party, ESP trackers,
         # social/billing links like Braze/Stripe/Zendesk) should not inflate num_urls / entropy / subdomain depth

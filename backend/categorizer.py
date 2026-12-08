@@ -38,7 +38,20 @@ class EmailCategorizer:
             "yahoo": ["yahoo.com"],
             "ebay": ["ebay.com"],
             "walmart": ["walmart.com"],
-            "twitter": ["twitter.com", "x.com"]
+            "twitter": ["twitter.com", "x.com"],
+            "github": ["github.com"],
+            "stripe": ["stripe.com"],
+            "uber": ["uber.com"],
+            "shein": ["shein.com", "sheinnotice.com"],
+            "shopee": ["shopee.ph", "shopee.com"],
+            "lazada": ["lazada.com.ph", "lazada.com"],
+            "gcash": ["gcash.com"],
+            "bdo": ["bdo.com.ph"],
+            "bpi": ["bpi.com.ph"],
+            "maya": ["maya.ph", "paymaya.com"],
+            "docusign": ["docusign.com", "docusign.net"],
+            "usps": ["usps.com"],
+            "irs": ["irs.gov"]
         }
 
         # Topic detection keywords
@@ -155,8 +168,16 @@ class EmailCategorizer:
         # 1. Brand Spoofing check (via brand list)
         claimed_brand = None
         expected_domain = None
+        sender_is_official_brand = bool(sender_domain) and any(
+            any(sender_domain == d or sender_domain.endswith("." + d) for d in doms)
+            for doms in self.popular_brands.values()
+        )
         for brand, legitimate_domains in self.popular_brands.items():
-            if brand in disp_lower or brand in sender_lower or brand in subj_lower:
+            brand_pat = rf'\b{re.escape(brand)}\b'
+            in_disp = bool(re.search(brand_pat, disp_lower))
+            in_sender = brand in sender_lower if len(brand) >= 4 else bool(re.search(brand_pat, sender_lower))
+            in_subj = (not sender_is_official_brand) and bool(re.search(brand_pat, subj_lower))
+            if in_disp or in_sender or in_subj:
                 claimed_brand = brand
                 if sender_domain and not any(sender_domain == d or sender_domain.endswith("." + d) for d in legitimate_domains):
                     expected_domain = legitimate_domains[0]

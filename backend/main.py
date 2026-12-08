@@ -105,10 +105,12 @@ async def health():
         "status": "healthy",
         "framework": "Gmail Phishing Detection with XAI & LLM",
         "classifier": "Logistic Regression (TF-IDF + Custom NLP Features)",
+        "real_model_loaded": bool(getattr(detector, "has_real_model", False)),
+        "model_metrics": getattr(detector, "real_model_metrics", {}),
         "xai_methods": ["SHAP (SHapley Additive exPlanations)", "LIME (Local Interpretable Model-agnostic Explanations)"],
         "llm_layer": "Gemini AI (Feature Translation, Zero-Shot Threat Detection, & Interactive Chat)",
         "deployment": "Google Chrome Extension UI Overlay (Shadow DOM)",
-        "version": "2.2.0"
+        "version": "2.3.0"
     }
 
 

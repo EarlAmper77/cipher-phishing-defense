@@ -9,8 +9,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends build-essential
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy only runtime backend code & trained ML artifact (never bake .env or local OAuth tokens into the image)
-COPY main.py detector.py feature_extractor.py sanitizer.py categorizer.py llm_reasoner.py feedback_store.py gmail_client.py cipher_tfidf_lr.joblib ./
+# Copy only runtime backend code (never bake .env or local OAuth tokens into the image)
+COPY main.py detector.py feature_extractor.py sanitizer.py categorizer.py llm_reasoner.py feedback_store.py gmail_client.py ./
 
 RUN mkdir -p /app/data
 
